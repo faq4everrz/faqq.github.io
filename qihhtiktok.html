@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QIHH - TIKTOK Downloader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-tok {
+            background: linear-gradient(135deg, #25F4EE 0%, #000000 50%, #FE2C55 100%);
+        }
+        .btn-tok {
+            background: linear-gradient(90deg, #25F4EE 0%, #FE2C55 100%);
+        }
+        .btn-tok:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #FE2C55;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .result-container {
+            transition: all 0.3s ease;
+            max-height: 0;
+            overflow: hidden;
+        }
+        .result-container.show {
+            max-height: 1000px;
+        }
+        .video-container {
+            aspect-ratio: 9/16;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-100">
+    <div class="bg-tok text-white py-8 shadow-lg">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col items-center">
+                <div class="w-16 h-16 mb-4 rounded-full bg-white flex items-center justify-center">
+                    <img src="https://placehold.co/48x48" alt="TokSave logo - pink and blue music note inside a white circle representing TikTok download service" />
+                </div>
+                <h1 class="text-4xl font-bold mb-2">TokSave</h1>
+                <p class="text-lg opacity-90">Download TikTok videos without watermark</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-12 max-w-3xl">
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <form id="downloadForm" class="space-y-4">
+                <div>
+                    <label for="tiktokUrl" class="block text-sm font-medium text-gray-700 mb-1">TikTok Video URL</label>
+                    <input 
+                        type="url" 
+                        id="tiktokUrl" 
+                        placeholder="https://www.tiktok.com/@username/video/123456789" 
+                        class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-500 focus:border-pink-500"
+                        required
+                    />
+                </div>
+                <button 
+                    type="submit" 
+                    class="btn-tok w-full py-3 px-4 text-white font-bold rounded-lg transition-all duration-300 flex items-center justify-center"
+                >
+                    <span id="btnText">Download Video</span>
+                    <div id="loadingSpinner" class="loading-spinner hidden ml-2"></div>
+                </button>
+            </form>
+
+            <div id="resultContainer" class="result-container mt-6">
+                <div id="errorContainer" class="hidden bg-red-50 text-red-700 p-4 rounded-lg mb-6">
+                    <p id="errorMessage"></p>
+                </div>
+
+                <div id="successContainer" class="hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-semibold">Download Options</h3>
+                        <div class="flex space-x-4">
+                            <button id="audioOnlyBtn" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg transition">Audio Only</button>
+                            <button id="videoBtn" class="px-4 py-2 bg-pink-600 text-white hover:bg-pink-700 rounded-lg transition">Video</button>
+                        </div>
+                    </div>
+
+                    <div id="videoPreview" class="video-container bg-black rounded-lg overflow-hidden mb-6">
+                        <!-- Video will be displayed here -->
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <a id="downloadBtnSD" class="btn-tok py-3 px-4 text-white font-bold rounded-lg text-center transition">
+                            Download SD Quality
+                        </a>
+                        <a id="downloadBtnHD" class="btn-tok py-3 px-4 text-white font-bold rounded-lg text-center transition">
+                            Download HD Quality
+                        </a>
+                    </div>
+
+                    <div class="mt-6 border-t pt-6">
+                        <h4 class="font-medium mb-2">More Options</h4>
+                        <div class="flex space-x-4">
+                            <button id="copyLinkBtn" class="px-3 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg text-sm transition">
+                                Copy Link
+                            </button>
+                            <button id="shareBtn" class="px-3 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg text-sm transition">
+                                Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-12 bg-white rounded-xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">How to download TikTok videos</h2>
+            <div class="space-y-4">
+                <div class="flex">
+                    <div class="flex-shrink-0 bg-pink-600 text-white flex items-center justify-center h-8 w-8 rounded-full">1</div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-medium">Copy the video link</h3>
+                        <p class="text-gray-600">Open TikTok app or website and copy the link of video you want to download</p>
+                    </div>
+                </div>
+                <div class="flex">
+                    <div class="flex-shrink-0 bg-pink-600 text-white flex items-center justify-center h-8 w-8 rounded-full">2</div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-medium">Paste the link above</h3>
+                        <p class="text-gray-600">Paste the URL in the input field and click "Download Video" button</p>
+                    </div>
+                </div>
+                <div class="flex">
+                    <div class="flex-shrink-0 bg-pink-600 text-white flex items-center justify-center h-8 w-8 rounded-full">3</div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-medium">Download your video</h3>
+                        <p class="text-gray-600">Choose your preferred quality and format, then save the video to your device</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">TokSave - TikTok Video Downloader</p>
+            <p class="text-gray-400 text-sm">Disclaimer: This tool is for personal use only. Please respect copyright laws.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const downloadForm = document.getElementById('downloadForm');
+            const resultContainer = document.getElementById('resultContainer');
+            const errorContainer = document.getElementById('errorContainer');
+            const errorMessage = document.getElementById('errorMessage');
+            const successContainer = document.getElementById('successContainer');
+            const btnText = document.getElementById('btnText');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const videoPreview = document.getElementById('videoPreview');
+            const downloadBtnSD = document.getElementById('downloadBtnSD');
+            const downloadBtnHD = document.getElementById('downloadBtnHD');
+            const audioOnlyBtn = document.getElementById('audioOnlyBtn');
+            const videoBtn = document.getElementById('videoBtn');
+            const copyLinkBtn = document.getElementById('copyLinkBtn');
+            const shareBtn = document.getElementById('shareBtn');
+
+            downloadForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const url = document.getElementById('tiktokUrl').value.trim();
+                
+                if (!url) {
+                    showError('Please enter a valid TikTok URL');
+                    return;
+                }
+
+                // Validate TikTok URL pattern
+                if (!isValidTikTokUrl(url)) {
+                    showError('Please enter a valid TikTok video URL');
+                    return;
+                }
+
+                // Show loading state
+                btnText.textContent = 'Processing...';
+                loadingSpinner.classList.remove('hidden');
+                
+                // Simulate API call with setTimeout (in a real app, you would call your backend API here)
+                setTimeout(() => {
+                    // Hide loading state
+                    btnText.textContent = 'Download Video';
+                    loadingSpinner.classList.add('hidden');
+                    
+                    // Simulate successful response (update these with real data from your backend)
+                    handleSuccessfulResponse({
+                        noWatermarkUrl: 'https://example.com/video.mp4',
+                        hdUrl: 'https://example.com/video_hd.mp4',
+                        audioUrl: 'https://example.com/audio.mp3',
+                        thumbnail: 'https://placehold.co/540x960',
+                        username: '@tiktokuser',
+                        description: 'This is a sample TikTok video description',
+                        likes: '123K',
+                        comments: '4.5K',
+                        shares: '2.1K'
+                    });
+                }, 1500);
+            });
+
+            function isValidTikTokUrl(url) {
+                const pattern = /^https?:\/\/(www\.|vm\.)?tiktok\.com\/.+/;
+                return pattern.test(url);
+            }
+
+            function handleSuccessfulResponse(data) {
+                // Show the result container
+                resultContainer.classList.add('show');
+                errorContainer.classList.add('hidden');
+                successContainer.classList.remove('hidden');
+                
+                // Display the video preview
+                videoPreview.innerHTML = `
+                    <video controls poster="${data.thumbnail}" class="w-full h-full">
+                        <source src="${data.noWatermarkUrl}" type="video/mp4">
+                    </video>
+                `;
+                
+                // Set download links
+                downloadBtnSD.href = data.noWatermarkUrl;
+                downloadBtnHD.href = data.hdUrl || data.noWatermarkUrl;
+                
+                // Set audio download
+                audioOnlyBtn.addEventListener('click', function() {
+                    window.open(data.audioUrl, '_blank');
+                });
+                
+                videoBtn.classList.add('bg-pink-600', 'text-white');
+                audioOnlyBtn.classList.remove('bg-pink-600', 'text-white');
+                
+                videoBtn.addEventListener('click', function() {
+                    videoBtn.classList.add('bg-pink-600', 'text-white');
+                    audioOnlyBtn.classList.remove('bg-pink-600', 'text-white');
+                    videoPreview.innerHTML = `
+                        <video controls poster="${data.thumbnail}" class="w-full h-full">
+                            <source src="${data.noWatermarkUrl}" type="video/mp4">
+                        </video>
+                    `;
+                });
+                
+                // Copy link functionality
+                copyLinkBtn.addEventListener('click', function() {
+                    navigator.clipboard.writeText(document.getElementById('tiktokUrl').value)
+                        .then(() => {
+                            copyLinkBtn.textContent = 'Copied!';
+                            setTimeout(() => {
+                                copyLinkBtn.textContent = 'Copy Link';
+                            }, 2000);
+                        });
+                });
+                
+                // Share functionality
+                shareBtn.addEventListener('click', function() {
+                    if (navigator.share) {
+                        navigator.share({
+                            title: 'Check out this TikTok video',
+                            text: 'I found this video on TikTok using TokSave',
+                            url: document.getElementById('tiktokUrl').value
+                        }).catch(err => {
+                            console.log('Error sharing:', err);
+                        });
+                    } else {
+                        alert('Web Share API not supported. Copy the link instead.');
+                    }
+                });
+            }
+
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorContainer.classList.remove('hidden');
+                resultContainer.classList.add('show');
+                successContainer.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
